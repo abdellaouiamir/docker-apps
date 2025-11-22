@@ -1,0 +1,39 @@
+services:
+  gitlab:
+    image: gitlab/gitlab-ce:latest
+    container_name: gitlab
+    restart: always
+    hostname: 'gitlab.amir.com'
+    environment:
+      GITLAB_OMNIBUS_CONFIG: |
+        external_url 'http://gitlab.amir.com'
+        # Add any other GitLab configuration here
+    ports:
+      - "80:80"
+      - "443:443"
+#      - "22:22"
+    volumes:
+      - gitlab_config:/etc/gitlab
+      - gitlab_logs:/var/log/gitlab
+      - gitlab_data:/var/opt/gitlab
+    networks:
+        - gitlab-network
+  gitlab-runner:
+    image: gitlab/gitlab-runner:latest
+    container_name: gitlab_runner
+    restart: unless-stopped
+    depends_on:
+      - gitlab
+    volumes:
+      - gitlab-runner-config:/etc/gitlab-runner
+#      - /var/run/docker.sock:/var/run/docker.sock # allow runner to spawn Docker container
+    networks:
+        - gitlab-network
+volumes:
+  gitlab_config:
+  gitlab_logs:
+  gitlab_data:
+  gitlab-runner-config:
+networks:
+  gitlab-network:
+    driver: bridge

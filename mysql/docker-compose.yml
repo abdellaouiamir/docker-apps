@@ -1,0 +1,37 @@
+version: '3'
+
+services:
+  #Data Base
+  db:
+    platform: linux/x86_64
+    image: mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: amir-abdellaoui
+    ports:
+      - "3306:3306"
+    networks:
+      - mysql-phpmyadmin
+    volumes:
+      - db_data_mysql:/var/lib/mysql
+  #php my admin
+  phpmyadmin:
+    image: phpmyadmin
+    restart: always
+    environment:
+      PMA_HOST: db
+      PMA_USER: root
+      PMA_PASSWORD: amir-abdellaoui
+    ports:
+      - "8080:80"
+    networks:
+      - mysql-phpmyadmin
+    depends_on:
+      - db
+
+networks:
+  mysql-phpmyadmin:
+
+volumes:
+  db_data_mysql:
+      
